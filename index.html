@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<!-- Barrera: solo corre código de esta web y solo se habla con Airtable y Anthropic. Si algo se cuela, no puede mandar nada fuera. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://api.airtable.com https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="referrer" content="no-referrer" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0A0A0B" />
+<title>Sport Hub · Andrés</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="Sport Hub" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0A0A0B; --elev:#141417; --elev2:#1C1C20;
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
+    --txt:#FFFFFF; --txt2:#9C9CA4; --txt3:#646469;
+    --acid:#E2FB04; --acid-dim:#21260A;
+    --green:#34E27A; --amber:#FFB020; --red:#FF3B3B;
+    --radius:16px;
+    --disp:"Oswald",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg)}
+  body{
+    margin:0;color:var(--txt);
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    max-width:820px;margin:0 auto;padding:0 16px 110px;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 4px 12px}
+  .brand{display:flex;align-items:center;gap:9px;font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+  .brand .nm b{color:var(--acid);font-weight:inherit}
+  .brand-logo{width:32px;height:32px;flex:none;filter:drop-shadow(0 0 7px rgba(226,251,4,.4))}
+  .brand-tag{font-family:var(--disp);font-weight:600;font-size:11px;letter-spacing:.02em;color:var(--txt3);text-transform:none;text-align:right;max-width:62%;line-height:1.3}
+
+  /* ---------- tabs ---------- */
+  .tabs{position:sticky;top:0;z-index:8;background:linear-gradient(var(--bg) 72%, transparent);padding:8px 0 12px;display:flex}
+  .seg-tabs{display:flex;gap:4px;background:var(--elev);border:1px solid var(--line);border-radius:12px;padding:4px;width:100%}
+  .tab{flex:1;padding:12px;border:none;background:transparent;color:var(--txt2);border-radius:9px;
+    font-family:var(--disp);font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:.16s}
+  .tab.active{color:#0A0A0B;background:var(--acid)}
+  .tab-ico{display:none}
+  /* sub-pestañas del Generator */
+  .subtabs{display:flex;gap:8px;margin:0 0 16px}
+  .subtab{flex:1;padding:11px 10px;border:1px solid var(--line2);background:var(--elev);color:var(--txt2);
+    border-radius:12px;font-family:var(--disp);font-size:13px;font-weight:700;letter-spacing:.04em;
+    text-transform:uppercase;cursor:pointer;transition:.16s}
+  .subtab.active{color:var(--acid);border-color:var(--acid);background:rgba(226,251,4,.08)}
+  .subtab:active{transform:scale(.98)}
+  /* Móvil: barra de navegación inferior, estilo app (la web mantiene las pestañas arriba) */
+  @media (max-width:979px){
+    .tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;padding:6px 8px;
+      padding-bottom:calc(6px + env(safe-area-inset-bottom));
+      background:rgba(11,11,13,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      border-top:1px solid var(--line2)}
+    .seg-tabs{background:transparent;border:none;border-radius:0;padding:0;gap:0}
+    .tab{flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 2px;border-radius:12px;
+      color:var(--txt3);font-size:10px;letter-spacing:.04em}
+    .tab-lbl{text-align:center;line-height:1.05}
+    .tab-ico{display:block;font-size:20px;line-height:1;filter:grayscale(.4) opacity(.85)}
+    .tab.active{color:var(--acid);background:transparent}
+    .tab.active .tab-ico{filter:none;transform:translateY(-1px)}
+    body{padding-bottom:74px}
+    .timer-fab{bottom:86px}
+    .coach-fab{bottom:150px}
+  }
+
+  .view{display:none;animation:fade .25s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;border-radius:20px;overflow:hidden;margin-bottom:14px;min-height:236px;
+    display:flex;align-items:flex-end;border:1px solid var(--line);background-color:#101013}
+  .hero-bg{position:absolute;inset:0;z-index:0;background:#101013 center center/cover no-repeat;transition:opacity .9s ease}
+  .hero-bg.hb-fade{opacity:0}
+  .hero-wod .hero-bg{filter:grayscale(1) contrast(1.08)}
+  .hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--acid);z-index:3}
+  .hero-inner{padding:22px 22px 26px;position:relative;z-index:2}
+  .hero-kicker{font-family:var(--disp);font-weight:600;letter-spacing:.24em;font-size:12px;color:var(--acid);text-transform:uppercase}
+  .hero-title{font-family:"Anton",var(--disp);font-weight:400;font-size:58px;line-height:.9;letter-spacing:.01em;
+    text-transform:uppercase;margin:8px 0 0;text-shadow:0 4px 34px rgba(0,0,0,.55)}
+  .hero-title.hero-title-sm{font-size:31px;line-height:1.04;letter-spacing:.03em}
+  .hero-sub{margin:11px 0 0;color:#dcdce0;font-size:13px;font-weight:500;max-width:38ch;line-height:1.45}
+  .hero-quote{margin:12px 0 0;font-style:italic;color:#fff;font-size:13px;line-height:1.45;max-width:42ch;
+    border-left:3px solid var(--acid);padding-left:11px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--elev);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+  .eyebrow{font-family:var(--disp);font-size:13px;text-transform:uppercase;letter-spacing:.16em;color:var(--txt2);font-weight:600;margin:0 0 14px}
+  /* Hero que se encoge al hacer scroll (mantiene el TÍTULO y el kicker) */
+  .hero,.hero-inner{transition:min-height .25s ease,padding .25s ease}
+  .hero-sub,.hero-quote{transition:opacity .2s ease,max-height .28s ease,margin .2s ease;overflow:hidden;max-height:120px}
+  body.sh-scrolled .hero{min-height:0}
+  body.sh-scrolled .hero-inner{padding-top:14px;padding-bottom:16px}
+  body.sh-scrolled .hero-sub,body.sh-scrolled .hero-quote{opacity:0;max-height:0;margin-top:0;pointer-events:none}
+  /* botones de la home */
+  .ini-cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .ini-cta .btn{flex:1;min-width:120px}
+  .ini-hoy{display:flex;flex-wrap:wrap;gap:8px}
+  .ini-act{display:flex;align-items:center;gap:7px;background:var(--elev2);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font-size:13px;color:var(--txt)}
+  .ini-act .ini-ic{font-size:16px}
+  /* ---------- pantalla de la mañana: azul, mostaza y granate ---------- */
+  #inicio{--acid:#009AD8;--azul:#33B1E6;--mostaza:#D9A92B;--granate:#7A2230}
+  #inicio .btn-primary{box-shadow:none}
+  #inicio .hero{min-height:0}
+  .m-act{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;color:var(--txt2);margin:0 2px 12px}
+  .m-act b{color:var(--txt);font-weight:600}
+  .m-f{display:inline-flex;align-items:center;gap:6px}
+  .m-f i{width:8px;height:8px;border-radius:50%;background:var(--azul)}
+  .m-f.pend i{background:var(--mostaza)} .m-f.mal i{background:#C2465C}
+  .m-aviso{background:var(--granate);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;color:#fff;font-size:13.5px;line-height:1.45}
+  .m-aviso b{display:block;font-family:var(--disp);font-size:16px;font-weight:600;margin-bottom:4px}
+  .m-aviso p{margin:3px 0 0}
+  .m-ent{display:flex;gap:13px;align-items:flex-start}
+  .m-ent + .m-ent{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .m-ic{font-size:30px;line-height:1.1;flex:none}
+  .m-tit{font-family:var(--disp);font-size:21px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+  .m-sub{color:var(--txt2);font-size:13px;margin-top:3px;line-height:1.45}
+  .m-det{margin-top:8px;font-size:13.5px;line-height:1.5}
+  .m-det summary{cursor:pointer;color:var(--azul);font-weight:600;padding:6px 0}
+  .m-det p{margin:4px 0 0;white-space:pre-line;color:#dcdce0;overflow-wrap:anywhere}
+  .m-man{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--txt2)}
+  .m-man b{color:var(--txt);font-weight:600}
+  .m-nota{display:flex;align-items:center;gap:16px}
+  .m-num{font-family:var(--disp);font-weight:700;font-size:54px;line-height:1;flex:none}
+  .m-num small{font-size:15px;color:var(--txt3);font-weight:600}
+  .m-dos{width:100%;border-collapse:collapse;margin-top:14px}
+  .m-dos th,.m-dos td{padding:9px 0;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .m-dos tbody td{font-family:var(--disp);font-size:19px;font-weight:600;white-space:nowrap;width:33%}
+  .m-dos small{font-family:Inter,sans-serif;font-size:11px;font-weight:500;color:var(--txt2);margin-left:3px}
+  .m-dos thead th{font-size:12px;font-weight:600;color:var(--txt2)}
+  .m-dos tbody th{text-align:left;font-size:13px;font-weight:500;color:var(--txt2)}
+  .m-tot{font-family:var(--disp);font-size:24px;font-weight:600;margin-bottom:8px}
+  .m-tot small{font-family:Inter,sans-serif;font-size:13px;font-weight:500;color:var(--txt2);margin-left:8px}
+  .m-fila{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  .m-fila .d{width:50px;flex:none;color:var(--txt2);font-size:12.5px}
+  .m-fila .n{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .m-fila .c{color:var(--txt2);font-size:13px;white-space:nowrap}
+  .m-res{display:flex;gap:8px;margin:2px 0 14px}
+  .m-res .btn{width:auto;padding:12px 16px;font-size:14px}
+
+  /* ---------- duración ---------- */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{padding:16px 6px;border:1px solid var(--line);background:var(--elev2);color:var(--txt);
+    border-radius:13px;font-family:var(--disp);font-size:20px;font-weight:700;letter-spacing:.02em;cursor:pointer;transition:.16s;text-transform:uppercase}
+  .seg button small{display:block;font-family:Inter;font-weight:600;color:var(--txt3);font-size:11px;margin-top:4px;letter-spacing:.02em;text-transform:none}
+  .seg button.on{border-color:var(--acid);background:var(--acid-dim);color:var(--acid)}
+  .seg button.on small{color:rgba(226,251,4,.75)}
+
+  #custom-panel{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+  .stepper-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:14.5px;font-weight:600}
+  .stepper{display:flex;align-items:center;gap:14px}
+  .stepper button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--elev2);
+    color:var(--txt);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+  .stepper button:active{background:var(--acid-dim);border-color:var(--acid);color:var(--acid)}
+  .stepper b{min-width:24px;text-align:center;font-family:var(--disp);font-size:21px;font-weight:700}
+
+  /* ---------- toggles ---------- */
+  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:none}
+  .row .lbl{font-size:14.5px;font-weight:600}
+  .row .lbl small{display:block;color:var(--txt2);font-size:11.5px;font-weight:500;margin-top:3px;line-height:1.4}
+  .switch{position:relative;width:50px;height:30px;flex:none}
+  .switch input{display:none}
+  .switch span{position:absolute;inset:0;background:var(--elev2);border:1px solid var(--line2);border-radius:999px;transition:.2s}
+  .switch span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#76767e;border-radius:50%;transition:.2s}
+  .switch input:checked + span{background:rgba(226,251,4,.2);border-color:var(--acid)}
+  .switch input:checked + span:before{transform:translateX(20px);background:var(--acid)}
+
+  /* ---------- botones ---------- */
+  .btn{display:block;width:100%;padding:17px;border:none;border-radius:13px;font-family:var(--disp);
+    font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:.16s}
+  .btn-primary{background:var(--acid);color:#0A0A0B;box-shadow:0 8px 26px rgba(226,251,4,.16)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-green{background:var(--green);color:#04210F}
+  .btn-ghost{background:var(--elev2);color:var(--txt);border:1px solid var(--line2)}
+  .btn:disabled{opacity:.5;cursor:default;box-shadow:none}
+
+  /* ---------- resultado / stations ---------- */
+  .result-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+  .result-meta{font-family:var(--disp);color:var(--txt2);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .block-title{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-family:var(--disp);font-size:14px;
+    text-transform:uppercase;letter-spacing:.12em;color:var(--txt);font-weight:700}
+  .block-title .dot{width:14px;height:4px;border-radius:2px;background:var(--acid);box-shadow:0 0 14px rgba(226,251,4,.5)}
+  .block-add{margin-left:auto;font-family:Inter;font-size:11px;font-weight:700;color:var(--acid);background:transparent;
+    border:1px solid rgba(226,251,4,.35);border-radius:8px;padding:6px 11px;cursor:pointer;text-transform:none;letter-spacing:0}
+  .block-add:active{background:var(--acid-dim)}
+
+  .ex{display:flex;gap:13px;align-items:flex-start;background:var(--elev2);border:1px solid var(--line);
+    border-radius:13px;padding:13px 14px;margin-bottom:8px;transition:.14s}
+  .ex:hover{border-color:var(--line2)}
+  .ex .num{font-family:var(--disp);font-size:14px;font-weight:700;color:var(--acid);min-width:26px;height:26px;
+    display:flex;align-items:center;justify-content:center;border:1px solid rgba(226,251,4,.3);border-radius:7px;margin-top:1px}
+  .ex .num.check{cursor:pointer;background:transparent}
+  .ex.done{opacity:.5}
+  .ex.done .name{text-decoration:line-through}
+  .ex.done .num.check{background:var(--acid);color:#0A0A0B;border-color:var(--acid)}
+  .progress{height:8px;background:var(--elev2);border-radius:999px;overflow:hidden;margin:4px 0 0}
+  .progress-fill{height:100%;width:0;background:var(--acid);border-radius:999px;transition:width .3s}
+  .prog-text{font-family:var(--disp);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--txt3);font-weight:600;margin:7px 0 4px}
+  textarea#entreno-notas{width:100%;margin-top:12px;min-height:62px;resize:vertical;padding:12px;background:var(--elev2);
+    border:1px solid var(--line);color:var(--txt);border-radius:12px;font-size:14px;font-family:inherit}
+  textarea#entreno-notas:focus{outline:none;border-color:var(--line2)}
+  .ex .body{flex:1;min-width:0}
+  .ex .name{font-weight:700;font-size:15.5px;letter-spacing:-.01em}
+  .ex .desc{color:var(--txt2);font-size:12.5px;margin-top:4px;line-height:1.45}
+  .ex .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
+  .badge{font-size:10px;padding:4px 9px;border-radius:7px;font-weight:700;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em}
+  .b-cat{background:rgba(255,255,255,.05);color:var(--txt2);border:1px solid var(--line)}
+  .org-nacho{background:rgba(255,255,255,.05);color:var(--txt3);border:1px solid var(--line)}
+  .org-sportshub{background:rgba(0,74,189,.16);color:#6ea8ff;border:1px solid rgba(0,74,189,.45)}
+  .risk{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.05em;padding:4px 9px;border-radius:7px;border:1px solid var(--line)}
+  .risk i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .r-bajo{color:var(--green)} .r-bajo i{background:var(--green)}
+  .r-medio{color:var(--amber)} .r-medio i{background:var(--amber)}
+  .r-alto{color:var(--red)} .r-alto i{background:var(--red)}
+  .yt{font-size:10.5px;font-weight:700;color:#0A0A0B;background:var(--acid);text-decoration:none;
+    padding:4px 9px;border-radius:7px;text-transform:uppercase;letter-spacing:.05em}
+  .yt:active{opacity:.7}
+  .ex-actions{display:flex;gap:7px;margin-top:11px}
+  .ex-actions button{font-size:11px;font-weight:700;color:var(--txt2);background:transparent;border:1px solid var(--line);
+    border-radius:8px;padding:6px 11px;cursor:pointer;font-family:inherit;transition:.14s}
+  .ex-actions button:hover{border-color:var(--line2);color:var(--txt)}
+
+  /* ---------- inputs / repo ---------- */
+  input[type=text],select{width:100%;padding:14px;background:var(--elev2);border:1px solid var(--line);
+    color:var(--txt);border-radius:12px;font-size:15px;font-family:inherit}
+  input[type=text]::placeholder{color:var(--txt3)}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--line2)}
+  select{margin-top:9px;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--txt3) 50%),linear-gradient(135deg,var(--txt3) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .chip{padding:9px 13px;border:1px solid var(--line);background:var(--elev2);color:var(--txt2);
+    border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;transition:.14s}
+  .chip.on{color:#0A0A0B;border-color:var(--acid);background:var(--acid)}
+
+  .group-by{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+  .gb-label{font-family:var(--disp);font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--txt3);font-weight:600;flex:none}
+  .gb-seg{display:flex;gap:3px;background:var(--elev2);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .gb-seg button{border:none;background:transparent;color:var(--txt2);font-size:12px;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.14s}
+  .gb-seg button.on{background:var(--acid);color:#0A0A0B}
+
+  .count{font-family:var(--disp);color:var(--txt3);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:14px 2px 11px}
+  .repo-group{display:flex;justify-content:space-between;align-items:center;font-family:var(--disp);font-size:13px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.1em;color:var(--txt);margin:22px 2px 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .repo-group span{color:var(--acid);font-size:11px;border:1px solid rgba(226,251,4,.3);border-radius:999px;padding:2px 9px;letter-spacing:.04em}
+  .muted{color:var(--txt2);font-size:13px}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  .modal-card{background:var(--elev);border:1px solid var(--line2);border-radius:20px 20px 0 0;width:100%;max-width:820px;
+    max-height:84vh;display:flex;flex-direction:column;padding:18px 18px 26px;animation:slideup .25s ease}
+  @keyframes slideup{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .modal-head b{font-family:var(--disp);font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .modal-head button{background:transparent;border:none;color:var(--txt2);font-size:19px;cursor:pointer;line-height:1}
+  #picker-list{overflow-y:auto;margin-top:11px;display:flex;flex-direction:column;gap:6px}
+  .picker-item{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--elev2);
+    border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;color:var(--txt);font-family:inherit}
+  .picker-item:hover{border-color:var(--line2)}
+  .picker-item span{display:flex;flex-direction:column;min-width:0}
+  .picker-item b{font-size:14px;font-weight:700}
+  .picker-item small{color:var(--txt3);font-size:11px;margin-top:2px}
+  .picker-item em{font-style:normal;color:var(--acid);font-weight:800;font-size:18px;flex:none}
+  .picker-item.added{opacity:.45;cursor:default}
+  .picker-item.added em{color:var(--txt3);font-size:10.5px;font-weight:700;text-transform:uppercase}
+
+  /* ---------- WOD: hero alternativo + pizarra ---------- */
+  /* hero WOD: la imagen B/N la pone .hero-wod .hero-bg (ver arriba) */
+  .wod-board{background:#F3F2E9;border:1px solid #000;color:#0A0A0B;position:relative}
+  .wod-board .wod-tag{font-family:var(--disp);font-weight:700;letter-spacing:.2em;font-size:12px;color:#9a8b00;text-transform:uppercase}
+  .wod-board .wod-format{font-family:"Anton",var(--disp);font-size:40px;line-height:1;text-transform:uppercase;margin:4px 0 6px;color:#0A0A0B}
+  .wod-board .wod-desc{font-size:13.5px;font-weight:600;color:#3a3a36;margin-bottom:12px}
+  .wod-moves{list-style:none;margin:0;padding:0;border-top:2px solid #0A0A0B}
+  .wod-moves li{display:flex;align-items:baseline;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(0,0,0,.18);font-size:16px}
+  .wod-moves .reps{font-family:var(--disp);font-weight:700;color:#0A0A0B;min-width:74px;font-size:17px}
+  .wod-moves .mv{font-weight:600;flex:1}
+  .wod-moves .wod-flag{font-family:Inter;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+    color:#b30016;background:rgba(179,0,22,.1);border:1px solid rgba(179,0,22,.35);padding:3px 7px;border-radius:6px;flex:none}
+  .wod-moves .wod-head{display:block;font-family:var(--disp);font-weight:700;text-transform:uppercase;
+    letter-spacing:.1em;font-size:12px;color:#9a8b00;padding:14px 2px 6px;border-bottom:2px solid #0A0A0B}
+  .wod-note{margin-top:14px;font-size:12px;font-weight:600;color:#5a5a52;font-style:italic}
+
+  /* series × reps editable en el generador de rehab */
+  .serie-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .serie-lbl{font-family:var(--disp);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--txt3);font-weight:600}
+  input.serie{width:auto;flex:1;max-width:170px;padding:8px 11px;border:1px solid var(--line2);background:var(--bg);
+    color:var(--acid);border-radius:9px;font-family:var(--disp);font-weight:700;font-size:14px;letter-spacing:.02em}
+  input.serie:focus{outline:none;border-color:var(--acid)}
+
+  /* ---------- coach: panel flotante (drawer) ---------- */
+  .coach-fab{position:fixed;right:18px;bottom:88px;width:56px;height:56px;border-radius:50%;border:none;
+    background:var(--acid);color:#0A0A0B;font-size:23px;cursor:pointer;z-index:54;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+  .coach-fab:active{transform:scale(.94)}
+  .coach-drawer{position:fixed;left:0;right:0;bottom:0;z-index:66;background:var(--bg);
+    border-top:1px solid var(--line2);border-radius:20px 20px 0 0;height:88vh;display:flex;flex-direction:column;
+    transform:translateY(106%);transition:transform .28s ease;box-shadow:0 -14px 44px rgba(0,0,0,.55)}
+  .coach-drawer.open{transform:translateY(0)}
+  .coach-screen{flex:1;display:flex;flex-direction:column;min-height:0;padding:16px 16px 18px;max-width:780px;margin:0 auto;width:100%}
+  .coach-head{position:relative;display:flex;align-items:center;gap:11px;padding:2px 2px 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+  .coach-av{width:44px;height:44px;border-radius:50%;background:var(--acid);color:#0A0A0B;flex:none;
+    display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:800;font-size:16px;letter-spacing:.02em}
+  .coach-name{font-weight:700;font-size:15px;letter-spacing:-.01em}
+  .coach-status{color:var(--txt2);font-size:11.5px;margin-top:1px}
+  .coach-close{position:absolute;right:0;top:0;background:transparent;border:none;color:var(--txt2);font-size:19px;cursor:pointer;padding:6px}
+  .coach-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:8px 2px;-webkit-overflow-scrolling:touch}
+  .msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+  .msg.user{align-self:flex-end;background:var(--acid);color:#0A0A0B;font-weight:500;border-bottom-right-radius:5px}
+  .msg.coach{align-self:flex-start;background:var(--elev2);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .msg.typing{color:var(--txt3);font-style:italic;animation:cpulse 1.1s ease-in-out infinite}
+  @keyframes cpulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .coach-quick{margin:8px 0;flex:none}
+  .coach-input{display:flex;gap:8px;align-items:center;margin-top:4px;flex:none}
+  .coach-input input{flex:1}
+  .coach-input .btn{width:auto;padding:13px 16px;margin:0;flex:none}
+  #coach-send{flex:none;width:46px;height:46px;border-radius:50%;border:none;background:var(--acid);color:#0A0A0B;
+    font-size:17px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #coach-send:disabled{opacity:.4;cursor:default}
+  #coach-send:active{transform:scale(.94)}
+  .coach-keybar{background:var(--elev2);border:1px solid var(--acid);border-radius:14px;padding:14px;margin-bottom:12px;flex:none}
+  .coach-keytitle{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin:0 0 6px;color:var(--acid)}
+  .coach-clear{display:block;text-align:center;margin-top:10px;cursor:pointer;flex:none}
+  @media (min-width:980px){
+    .coach-drawer{left:auto;right:0;top:0;bottom:0;height:100vh;width:420px;border-radius:0;border-top:none;border-left:1px solid var(--line2);transform:translateX(106%)}
+    .coach-drawer.open{transform:translateX(0)}
+    .coach-screen{max-width:none;margin:0}
+    body.coach-open{margin-right:420px}
+    body.coach-open .coach-fab{right:438px}
+    body.coach-open .timer-fab{right:438px}
+  }
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);background:var(--elev);
+    border:1px solid var(--acid);color:var(--txt);padding:15px 20px;border-radius:13px;font-size:13.5px;font-weight:600;
+    max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:.28s;z-index:70;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{border-color:var(--red)}
+  /* ---------- timer ---------- */
+  .timer-fab{position:fixed;right:18px;bottom:22px;width:56px;height:56px;border-radius:50%;border:none;
+    background:var(--acid);color:#0A0A0B;font-size:24px;cursor:pointer;z-index:55;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+  .timer-fab:active{transform:scale(.94)}
+  .timer-display{font-family:"Anton",var(--disp);font-size:74px;line-height:1;text-align:center;
+    letter-spacing:.02em;margin:18px 0 4px;font-variant-numeric:tabular-nums}
+  .timer-display.work{color:var(--acid)} .timer-display.rest{color:var(--blue)}
+  .timer-custom{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:10px 0 2px}
+  .timer-cust-lab{font-size:12px;color:var(--txt2);letter-spacing:.02em}
+  .timer-num{width:48px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);
+    color:var(--txt);border-radius:8px;padding:6px 4px;text-align:center;font-size:15px;font-weight:700;
+    font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+  .timer-num:focus{outline:none;border-color:var(--acid)}
+  .timer-num::-webkit-outer-spin-button,.timer-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .timer-label{font-family:var(--disp);text-transform:uppercase;letter-spacing:.16em;font-size:13px;
+    font-weight:600;color:var(--txt2);text-align:center;min-height:18px;margin-bottom:16px}
+  .timer-controls{display:flex;gap:10px}
+  .timer-controls .btn{margin:0}
+  .hidden{display:none!important}
+  /* ---- favoritos ---- */
+  .fav-filter{display:inline-flex;align-items:center;gap:7px;margin:10px 0 2px;padding:9px 15px;border-radius:22px;border:1px solid var(--line2);background:var(--elev2);color:var(--txt2);font-family:var(--disp);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:.15s}
+  .fav-filter.on{background:var(--acid);color:#0A0A0B;border-color:var(--acid)}
+  .fav-filter span{opacity:.65;font-variant-numeric:tabular-nums}
+  .ex{position:relative}
+  .ex .body{padding-right:30px}
+  .fav-btn{position:absolute;top:12px;right:12px;background:none;border:none;font-size:20px;line-height:1;color:var(--txt3);cursor:pointer;padding:2px;transition:transform .12s,color .12s,text-shadow .12s}
+  .fav-btn:active{transform:scale(1.3)}
+  .fav-btn.on{color:var(--acid);text-shadow:0 0 9px rgba(226,251,4,.55)}
+  footer{font-family:var(--disp);color:var(--txt3);font-size:11px;text-align:center;padding:24px 0;letter-spacing:.1em;text-transform:uppercase}
+  /* ---- Diario: formulario + histórico ---- */
+  .hero-diario .hero-inner{background:linear-gradient(180deg,rgba(10,10,11,.2),rgba(10,10,11,.9))}
+  .d-sub{font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--txt2);margin:16px 0 8px}
+  .d-moment{display:flex;align-items:center;gap:9px;margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--line2)}
+  .d-moment b{font-size:20px;line-height:1}
+  .d-moment span{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:15px;color:#fff}
+  .d-moment:first-of-type{border-top:none;padding-top:0;margin-top:10px}
+  .d-reminder{margin-top:14px;padding:12px 14px;background:var(--elev2);border:1px solid var(--line2);border-left:3px solid var(--acid);border-radius:10px;font-size:12.5px;color:var(--txt2);line-height:1.5}
+  .sld{margin:14px 0}
+  .sld-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+  .sld-lbl{font-size:14px;color:var(--txt1,#fff);display:flex;flex-direction:column}
+  .sld-lbl small{color:var(--txt3);font-size:11px;margin-top:2px}
+  .sld-val{font-family:var(--disp);font-weight:700;font-size:20px;color:var(--acid);min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:var(--elev2);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acid);cursor:pointer;border:3px solid var(--bg)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acid);cursor:pointer;border:3px solid var(--bg)}
+  #diario-root textarea{width:100%;background:var(--elev2);border:1px solid var(--line2);border-radius:12px;color:#fff;padding:12px;font:inherit;resize:vertical}
+  #diario-root input[type=date]{background:var(--elev2);border:1px solid var(--line2);border-radius:10px;color:#fff;padding:8px 10px;font:inherit}
+  .at-bar .at-help{font-size:13px;color:var(--txt2);line-height:1.5;margin:6px 0 10px}
+  .at-bar.ok{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .at-row{display:flex;gap:8px}
+  .at-row input{flex:1;background:var(--elev2);border:1px solid var(--line2);border-radius:10px;color:#fff;padding:10px;font:inherit}
+  .at-row .btn{margin:0;flex:none;width:auto;padding:0 18px}
+  .at-dot{width:9px;height:9px;border-radius:50%;background:var(--acid);box-shadow:0 0 8px var(--acid);flex:none}
+  .at-txt{font-size:13px;color:var(--txt2);flex:1}
+  .at-change{cursor:pointer;font-size:12px}
+  .hist-head{display:flex;justify-content:space-between;align-items:center}
+  #hist-refresh{cursor:pointer;font-size:12px}
+  .hist-empty{color:var(--txt3);font-size:13px;padding:8px 0}
+  .hist-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line2);font-size:13px}
+  .hist-d{font-family:var(--disp);font-weight:700;color:var(--txt2);min-width:42px;font-variant-numeric:tabular-nums}
+  .hist-tag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#0A0A0B;background:var(--acid);border-radius:20px;padding:2px 8px;font-weight:700}
+  .hist-meta{color:var(--txt2);flex:1}
+  .hist-det{border-top:1px solid var(--line2)}
+  .hist-det>summary{list-style:none;cursor:pointer;border-top:none}
+  .hist-det>summary::-webkit-details-marker{display:none}
+  .hist-caret{color:var(--txt3);font-size:11px;transition:transform .18s}
+  .hist-det[open] .hist-caret{transform:rotate(180deg);color:var(--acid)}
+  .hist-detail{font-size:12.5px;color:var(--txt2);line-height:1.6;padding:2px 0 12px 50px}
+  .hist-note{margin-top:6px;color:var(--txt3);font-style:italic}
+  .avg-row{display:flex;gap:8px;margin-bottom:4px}
+  .avg-cell{flex:1;background:var(--elev2);border:1px solid var(--line2);border-radius:12px;padding:10px 6px;text-align:center}
+  .avg-n{font-family:var(--disp);font-weight:800;font-size:22px;color:var(--acid);line-height:1;font-variant-numeric:tabular-nums}
+  .avg-l{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt3);margin-top:4px}
+  .avg-cap{font-size:11px;color:var(--txt3);text-align:center;margin:2px 0 12px}
+  .trend{margin:6px 0 4px}
+  .trend-h{font-size:13px;color:var(--txt2);margin-bottom:4px}
+  .trend-h b{color:var(--acid)}
+  .spark{width:100%;height:38px;display:block}
+  /* ---- Estado (readiness + ACWR + alertas) ---- */
+  .estado-card{border-color:var(--acid)}
+  .est-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line2);font-size:14px}
+  .est-row:first-of-type{border-top:none}
+  .est-dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .est-dot.green{background:#004ABD}
+  .est-dot.amber{background:#C2A21E}
+  .est-dot.red{background:#7A2230}
+  .est-dot.blue{background:#2E6FB5}
+  .est-dot.gray{background:var(--txt3)}
+  /* tarjeta WHOOP (anillo + métricas + barras) */
+  .est-whoop{display:flex;align-items:center;gap:14px;padding:8px 0 6px}
+  .est-ring-wrap{flex:none}
+  .est-ring{width:124px;height:124px;display:block}
+  .est-tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1}
+  .est-tile{background:var(--elev2);border:1px solid var(--line2);border-radius:10px;padding:8px 6px;text-align:center}
+  .est-tile-v{font-family:var(--disp);font-weight:800;font-size:17px;color:#fff;line-height:1}
+  .est-tile-l{font-size:9.5px;color:var(--txt3);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+  .est-sub2{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--txt2);margin:14px 0 10px}
+  .est-bars{display:flex;gap:7px;align-items:flex-end}
+  .est-bcol{flex:1;text-align:center}
+  .est-barea{height:74px;display:flex;align-items:flex-end}
+  .est-bar{width:100%;min-height:18px;border-radius:4px 4px 0 0;display:flex;justify-content:center;align-items:flex-start;padding-top:3px}
+  .est-bar span{font-size:10px;font-weight:700}
+  .est-bd{font-size:10px;color:var(--txt3);display:inline-block;margin-top:5px}
+  .est-div{height:1px;background:var(--line2);margin:14px 0 12px}
+  /* ---- Readiness ---- */
+  .est-ready{background:var(--elev2);border:1px solid var(--line2);border-radius:12px;padding:14px 14px 10px;margin-bottom:12px}
+  .est-ready-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .est-ready-lft{display:flex;align-items:baseline;gap:10px}
+  .est-ready-score{font-family:var(--disp);font-weight:800;font-size:38px;line-height:1}
+  .est-ready-score small{font-size:14px;color:var(--txt3);font-weight:600}
+  .est-ready-cat{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+  .est-ready-verd{text-align:right;font-size:13px;color:#fff;max-width:50%;line-height:1.35}
+  .est-ready-vl{display:block;font-size:10px;color:var(--txt3);letter-spacing:.14em;margin-bottom:2px}
+  .est-ready-foot{margin-top:10px;padding-top:9px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--txt3);line-height:1.4}
+  .est-ready-foot summary{cursor:pointer;font-weight:700;color:var(--txt2);list-style:none}
+  .est-ready-foot summary::-webkit-details-marker{display:none}
+  .est-ready-foot summary::before{content:"▸ "}
+  .est-ready-foot[open] summary::before{content:"▾ "}
+  .rk-intro{margin:8px 0 6px;line-height:1.45}
+  .rk-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .rk-row span:last-child{color:var(--txt2);font-weight:600;white-space:nowrap}
+  .rk-row em{font-style:normal;color:var(--txt3)}
+  .rk-miss{margin:7px 0 0;font-style:italic}
+  .rk-note{margin:8px 0 0;line-height:1.45}
+  /* ---- Salud ---- */
+  .sal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sal-metric{background:var(--elev2);border:1px solid var(--line2);border-radius:12px;padding:11px 12px}
+  .sal-m-top{display:flex;justify-content:space-between;align-items:center}
+  .sal-m-l{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--txt3)}
+  .sal-m-d{font-size:11px;font-weight:700}
+  .sal-m-v{font-family:var(--disp);font-weight:800;font-size:22px;color:#fff;margin:2px 0 4px}
+  .sal-m-v small{font-size:12px;color:var(--txt3);font-weight:600;margin-left:2px}
+  .sal-insight{margin-top:12px;padding:12px 14px;background:var(--elev2);border:1px solid var(--line2);border-left:3px solid var(--acid);border-radius:10px;font-size:12.5px;color:var(--txt2);line-height:1.55}
+  .sal-stats{display:flex;gap:10px;margin:4px 0 6px}
+  .sal-stat{flex:1;background:var(--elev2);border-radius:12px;padding:12px 6px;text-align:center}
+  .sal-stat-v{font-family:var(--disp);font-weight:800;font-size:23px;color:var(--acid);line-height:1}
+  .sal-stat-l{font-size:11px;color:var(--txt3);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+  .sal-sub{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--txt2);margin:14px 0 8px}
+  .sal-sport{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line2);font-size:13px}
+  .sal-sp-n{color:#fff;font-weight:600}
+  .sal-sp-m{color:var(--txt2)}
+  .sal-bul{margin:6px 0 14px;padding-left:18px}
+  .sal-bul li{font-size:13.5px;color:var(--txt2);line-height:1.6;margin-bottom:5px}
+  .sal-bul b{color:#fff}
+  .sal-subtabs{margin-bottom:14px}
+  .sal-brand{margin:0 0 12px;min-height:30px}
+  .sal-brand-img{height:30px;width:auto;max-width:160px;display:block}
+  .sal-brand-txt{font-family:var(--disp);font-weight:800;font-size:24px;letter-spacing:.04em}
+  .b-whoop{color:#fff} .b-strava{color:#FC5200}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal-dow{text-align:center;font-size:10px;color:var(--txt3);font-weight:700;padding-bottom:2px}
+  .cal-day{aspect-ratio:1;border:1px solid var(--line2);border-radius:9px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:1px;background:var(--elev2);min-height:38px}
+  .cal-day.has{border-color:rgba(226,251,4,.4);background:rgba(226,251,4,.07)}
+  .cal-day.today{border-color:var(--acid);border-width:2px}
+  .cal-day.fut{opacity:.38}
+  .cal-n{font-size:10.5px;color:var(--txt3);font-weight:600}
+  .cal-day.has .cal-n{color:var(--txt)}
+  .cal-ic{font-size:13px;line-height:1}
+  .sal-c-note{font-size:12px;color:var(--txt3);line-height:1.45;margin:2px 0 12px}
+  .sal-concept{background:var(--elev2);border:1px solid var(--line2);border-radius:12px;padding:11px 13px;margin-bottom:9px}
+  .sal-concept.locked{opacity:.78}
+  .sal-c-h{font-size:13.5px;color:#fff;margin-bottom:3px}
+  .sal-c-lock{font-size:10px;color:var(--txt3);font-weight:600;white-space:nowrap}
+  .sal-c-d{font-size:12.5px;color:var(--txt2);line-height:1.5}
+  .sal-c-s{font-size:11.5px;color:var(--txt3);line-height:1.45;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.06)}
+  .sal-tblwrap{overflow-x:auto;margin-top:4px}
+  .sal-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  .sal-tbl th{background:var(--elev2);color:var(--txt2);font-weight:600;padding:7px 8px;border:1px solid var(--line2);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
+  .sal-tbl td{padding:7px 8px;text-align:center;border:1px solid var(--line2);color:#fff}
+  .sal-tbl td:first-child{color:var(--txt2)}
+  .sal-tbl tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+  .est-k{color:var(--txt2);min-width:104px;font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+  .est-v{color:#fff;font-weight:600;flex:1}
+  .est-muted{color:var(--txt3);font-weight:400}
+  .est-alert{margin-top:10px;padding:11px 13px;background:rgba(255,90,95,.1);border:1px solid rgba(255,90,95,.4);border-radius:10px;font-size:13px;line-height:1.5;color:#ffb3b5}
+  .est-ok{margin-top:10px;font-size:12.5px;color:var(--txt3)}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M24 4.5l1.8 3.7 4 .6-2.9 2.8.7 4L24 17.5l-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="var(--acid)"/>
+        <g fill="var(--acid)" stroke="var(--acid)" stroke-width="1.5" stroke-linecap="round">
+          <path d="M22.5 42.5C13 39.5 8.5 30 10 19" fill="none"/>
+          <ellipse cx="11.4" cy="20.5" rx="3.4" ry="1.5" transform="rotate(-55 11.4 20.5)"/>
+          <ellipse cx="11.6" cy="26.5" rx="3.6" ry="1.6" transform="rotate(-38 11.6 26.5)"/>
+          <ellipse cx="13.2" cy="32" rx="3.6" ry="1.6" transform="rotate(-22 13.2 32)"/>
+          <ellipse cx="15.8" cy="37" rx="3.3" ry="1.5" transform="rotate(-8 15.8 37)"/>
+          <ellipse cx="19" cy="40.7" rx="2.9" ry="1.4" transform="rotate(8 19 40.7)"/>
+        </g>
+        <g fill="var(--acid)" stroke="var(--acid)" stroke-width="1.5" stroke-linecap="round" transform="translate(48,0) scale(-1,1)">
+          <path d="M22.5 42.5C13 39.5 8.5 30 10 19" fill="none"/>
+          <ellipse cx="11.4" cy="20.5" rx="3.4" ry="1.5" transform="rotate(-55 11.4 20.5)"/>
+          <ellipse cx="11.6" cy="26.5" rx="3.6" ry="1.6" transform="rotate(-38 11.6 26.5)"/>
+          <ellipse cx="13.2" cy="32" rx="3.6" ry="1.6" transform="rotate(-22 13.2 32)"/>
+          <ellipse cx="15.8" cy="37" rx="3.3" ry="1.5" transform="rotate(-8 15.8 37)"/>
+          <ellipse cx="19" cy="40.7" rx="2.9" ry="1.4" transform="rotate(8 19 40.7)"/>
+        </g>
+      </svg>
+      <span class="nm">SPORTS<b>HUB</b></span>
+    </div>
+    <div class="brand-tag">Tu hub deportivo · entreno, WODs y coach</div>
+  </div>
+
+  <nav class="tabs">
+    <div class="seg-tabs">
+      <button class="tab active" data-view="inicio"><span class="tab-ico">🏠</span><span class="tab-lbl">Inicio</span></button>
+      <button class="tab" data-view="gen"><span class="tab-ico">⚡</span><span class="tab-lbl">Generator</span></button>
+      <button class="tab" data-view="repo"><span class="tab-ico">📖</span><span class="tab-lbl">Repositorio</span></button>
+      <button class="tab" data-view="diario"><span class="tab-ico">📝</span><span class="tab-lbl">Daily Metrics</span></button>
+      <button class="tab" data-view="salud"><span class="tab-ico">❤️</span><span class="tab-lbl">H&amp;PH</span></button>
+    </div>
+  </nav>
+
+  <!-- Sub-pestañas del Generator: Strength & Mobility (gen) · WODs & Hyrox (wod) -->
+  <div class="subtabs" id="gen-subtabs">
+    <button class="subtab active" data-sub="gen">💪 Strength &amp; Mobility</button>
+    <button class="subtab" data-sub="wod">🔥 WODs &amp; Hyrox</button>
+  </div>
+
+  <!-- ============ INICIO (home) ============ -->
+  <section id="inicio" class="view active">
+    <div class="hero hero-inicio">
+      <div class="hero-bg" style="background:radial-gradient(120% 120% at 78% 0%, #1b1b22 0%, #0b0b0d 70%)"></div>
+      <div class="hero-inner">
+        <div class="hero-kicker">SPORTSHUB</div>
+        <h1 class="hero-title hero-title-sm">Hola, Andrés.</h1>
+        <p class="hero-sub" id="ini-fecha">Qué te toca, cómo estás y cómo vas.</p>
+      </div>
+    </div>
+    <div id="inicio-root"></div>
+  </section>
+
+  <!-- ============ GENERADOR ============ -->
+  <section id="gen" class="view">
+    <div class="hero" id="hero">
+      <div class="hero-bg" id="hero-bg-gen"></div>
+      <div class="hero-inner">
+        <h1 class="hero-title hero-title-sm">For the athletes,<br>for the players,<br>for the relentless.</h1>
+        <p class="hero-sub" style="font-style:italic">"Ever tried. Ever failed. No matter. Try again. Fail again. Fail better."</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Duración</p>
+      <div class="seg" id="dur">
+        <button data-min="60" class="on">1 h<small>4 movilidad + 4 fuerza</small></button>
+        <button data-min="90">1 h 30<small>6 movilidad + 6 fuerza</small></button>
+        <button data-min="120">2 h<small>8 movilidad + 8 fuerza</small></button>
+        <button data-min="custom">A medida<small>tú eliges cuántos</small></button>
+      </div>
+      <div id="custom-panel" class="hidden">
+        <div class="stepper-row"><span>Ejercicios de movilidad</span>
+          <div class="stepper"><button data-t="mov" data-d="-1">−</button><b id="n-mov">4</b><button data-t="mov" data-d="1">+</button></div></div>
+        <div class="stepper-row"><span>Ejercicios de fuerza</span>
+          <div class="stepper"><button data-t="fue" data-d="-1">−</button><b id="n-fue">4</b><button data-t="fue" data-d="1">+</button></div></div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="row">
+          <div class="lbl">Proteger espalda
+            <small>Excluye carga axial alta e impacto hasta que Nacho lo apruebe</small></div>
+          <label class="switch"><input type="checkbox" id="safe" checked><span></span></label>
+        </div>
+        <div class="row">
+          <div class="lbl">Entreno completo
+            <small>Movilidad · Activación · Fuerza · Estabilidad · Core (off = Movilidad + Fuerza)</small></div>
+          <label class="switch"><input type="checkbox" id="four" checked><span></span></label>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="generate" style="margin-top:16px">Generar entreno</button>
+      <button class="btn btn-ghost" id="manual" style="margin-top:10px">Personalizar (montar a mano)</button>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="card">
+        <div class="result-head">
+          <p class="eyebrow" style="margin:0">Tu entreno</p>
+          <span class="result-meta" id="result-meta"></span>
+        </div>
+        <div class="progress"><div class="progress-fill" id="prog-fill"></div></div>
+        <div class="prog-text" id="prog-text"></div>
+        <div id="blocks"></div>
+        <textarea id="entreno-notas" placeholder="Notas de hoy (sensación, cargas, dolor…) — se guardan con el entreno"></textarea>
+      </div>
+      <button class="btn btn-ghost" id="regen">Regenerar</button>
+      <button class="btn btn-green" id="done" style="margin-top:10px">He hecho este entreno hoy</button>
+      <p class="muted" id="done-note" style="text-align:center;margin-top:9px"></p>
+    </div>
+  </section>
+
+  <!-- ============ REPOSITORIO ============ -->
+  <section id="repo" class="view">
+    <div class="hero hero-repo" id="hero-repo">
+      <div class="hero-bg" id="hero-bg-repo"></div>
+      <div class="hero-inner">
+        <div class="hero-kicker">Biblioteca</div>
+        <h1 class="hero-title"><span id="repo-hero-num">235</span><br>movimientos.</h1>
+        <p class="hero-sub">El repertorio de Nacho + extras de SportsHub. Filtra, busca y aprende cada ejercicio.</p>
+      </div>
+    </div>
+    <div class="card">
+      <input type="text" id="search" placeholder="Buscar ejercicio, categoría o músculo…" />
+      <button class="fav-filter" id="fav-filter" type="button">★ Solo favoritos <span id="fav-count">0</span></button>
+      <div class="chips" id="filter-block"></div>
+      <select id="filter-cat"><option value="">Todas las categorías</option></select>
+      <div class="chips" id="filter-risk">
+        <button class="chip on" data-r="">Todos</button>
+        <button class="chip" data-r="bajo">Espalda OK</button>
+        <button class="chip" data-r="medio">Precaución</button>
+        <button class="chip" data-r="alto">Alto riesgo</button>
+      </div>
+      <div class="chips" id="filter-origin"></div>
+      <div class="group-by">
+        <span class="gb-label">Agrupar por</span>
+        <div class="gb-seg" id="group-by">
+          <button data-g="categoria" class="on">Categoría</button>
+          <button data-g="detalle">Detalle</button>
+          <button data-g="bloque">Bloque</button>
+          <button data-g="origen">Origen</button>
+        </div>
+      </div>
+      <div class="count" id="repo-count"></div>
+      <div id="repo-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ WOD (CrossFit / HIIT) ============ -->
+  <section id="wod" class="view">
+    <div class="hero hero-wod" id="hero-wod">
+      <div class="hero-bg" id="hero-bg-wod"></div>
+      <div class="hero-inner">
+        <div class="hero-kicker">WOD del día</div>
+        <h1 class="hero-title">3·2·1<br>GO.</h1>
+        <p class="hero-sub">Generador de WODs estilo CrossFit / HIIT. Repertorio para cuando la espalda dé luz verde — y para enseñárselo a Nacho.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Formato</p>
+      <div class="chips" id="wod-format">
+        <button class="chip on" data-f="">Sorpréndeme</button>
+        <button class="chip" data-f="AMRAP">AMRAP</button>
+        <button class="chip" data-f="EMOM">EMOM</button>
+        <button class="chip" data-f="RFT">Rounds For Time</button>
+        <button class="chip" data-f="FORTIME">For Time</button>
+        <button class="chip" data-f="TABATA">Tabata</button>
+        <button class="chip" data-f="CHIPPER">Chipper</button>
+        <button class="chip" data-f="HYROXT">Hyrox · Entreno</button>
+        <button class="chip" data-f="HYROXM">Hyrox · Mock</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="lbl">Proteger espalda
+          <small>Excluye levantamientos pesados, saltos e impacto</small></div>
+        <label class="switch"><input type="checkbox" id="wod-safe" checked><span></span></label>
+      </div>
+      <button class="btn btn-primary" id="wod-generate" style="margin-top:14px">Generar WOD</button>
+    </div>
+
+    <div id="wod-result" class="hidden">
+      <div class="card wod-board" id="wod-board"></div>
+      <button class="btn btn-primary" id="wod-done">He hecho este WOD</button>
+      <button class="btn btn-ghost" id="wod-regen">Otro WOD</button>
+      <div class="done-note" id="wod-done-note"></div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Movimientos CrossFit</p>
+      <input type="text" id="wod-search" placeholder="Buscar movimiento…" />
+      <div class="chips" id="wod-cat"></div>
+      <div class="count" id="wod-count"></div>
+      <div id="wod-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ DIARIO (sensaciones + histórico) ============ -->
+  <section id="diario" class="view">
+    <div class="hero hero-diario" id="hero-diario">
+      <div class="hero-inner">
+        <div class="hero-kicker">Tu día a día</div>
+        <h1 class="hero-title">El día<br>a día.</h1>
+        <p class="hero-sub">Registra cómo va la espalda, la energía y el ánimo. Lo que medimos, mejora — y tu coach lo tendrá en cuenta.</p>
+      </div>
+    </div>
+    <div id="diario-root"></div>
+  </section>
+
+  <!-- ============ SALUD (resumen + evolución + actividad) ============ -->
+  <section id="salud" class="view">
+    <div class="hero hero-diario" id="hero-salud">
+      <div class="hero-inner">
+        <div class="hero-kicker">Health &amp; Performance Hub</div>
+        <h1 class="hero-title hero-title-sm">Dónde estás,<br>hacia dónde vas.</h1>
+        <p class="hero-sub">Tu evolución de un vistazo: recuperación, envejecimiento, carga y actividad. Y el coach, para lo que necesites.</p>
+      </div>
+    </div>
+    <div id="salud-root"></div>
+  </section>
+
+  <!-- ============ COACH (IA) ============ -->
+  <button class="coach-fab" id="coach-fab" aria-label="Coach">💬</button>
+  <div class="coach-drawer" id="coach">
+    <div class="coach-screen">
+      <div class="coach-head">
+        <div class="coach-av">SH</div>
+        <div class="coach-meta">
+          <div class="coach-name">Tu coach</div>
+          <div class="coach-status">Conoce tu espalda y el repertorio de Nacho</div>
+        </div>
+        <button class="coach-close" id="coach-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="coach-keybar" class="coach-keybar hidden">
+        <p class="coach-keytitle">🔑 Activa tu coach</p>
+        <p class="muted" style="margin:0 0 10px">Pega tu API key de Anthropic. Se guarda en este dispositivo y, de respaldo, en tu Airtable, para no pedírtela otra vez. Sácala en <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+        <div class="coach-input">
+          <input type="password" id="coach-key" placeholder="sk-ant-..." autocomplete="off" />
+          <button class="btn btn-primary" id="coach-key-save">Guardar</button>
+        </div>
+      </div>
+      <div id="coach-log" class="coach-log"></div>
+      <div class="coach-quick chips" id="coach-quick">
+        <button class="chip" data-q="Móntame un entreno de 45 minutos sin impacto, cuidando la espalda.">Entreno 45' sin impacto</button>
+        <button class="chip" data-q="¿Qué puedo hacer hoy si tengo la espalda algo cargada?">Espalda cargada hoy</button>
+        <button class="chip" data-q="Explícame cómo se hace el Copenhagen y para qué sirve.">Explica el Copenhagen</button>
+      </div>
+      <div class="coach-input">
+        <input type="text" id="coach-text" placeholder="Escribe a tu coach…" autocomplete="off" />
+        <button id="coach-send" aria-label="Enviar">➤</button>
+      </div>
+      <a id="coach-clearkey" class="coach-clear muted"></a>
+    </div>
+  </div>
+
+  <!-- ============ MODAL AÑADIR ============ -->
+  <div class="modal hidden" id="picker">
+    <div class="modal-card">
+      <div class="modal-head"><b id="picker-title">Añadir ejercicio</b><button id="picker-close">✕</button></div>
+      <input type="text" id="picker-search" placeholder="Buscar cualquier ejercicio…" />
+      <select id="picker-cat"><option value="">Todas las categorías</option></select>
+      <div id="picker-list"></div>
+    </div>
+  </div>
+
+  <!-- ============ TIMER (flotante, en todas las pestañas) ============ -->
+  <button class="timer-fab" id="timer-fab" aria-label="Timer">⏱</button>
+  <div class="modal hidden" id="timer">
+    <div class="modal-card">
+      <div class="modal-head"><b>Timer</b><button id="timer-close">✕</button></div>
+      <div class="chips" id="timer-mode">
+        <button class="chip on" data-m="cron">Cronómetro</button>
+        <button class="chip" data-m="down">Cuenta atrás</button>
+        <button class="chip" data-m="emom">EMOM</button>
+        <button class="chip" data-m="tabata">Tabata</button>
+      </div>
+      <div class="chips" id="timer-presets"></div>
+      <div class="timer-custom" id="timer-custom"></div>
+      <div class="timer-display" id="timer-display">00:00</div>
+      <div class="timer-label" id="timer-label"></div>
+      <div class="timer-controls">
+        <button class="btn btn-primary" id="timer-start">Empezar</button>
+        <button class="btn btn-ghost" id="timer-reset">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <footer>SPORTSHUB · Training, Workout &amp; WOD Generator · <span id="app-ver">v47</span></footer>
+
+  <script src="config.js"></script>
+  <script src="data/ejercicios.js"></script>
+  <script src="data/crossfit.js"></script>
+  <script src="airtable.js"></script>
+  <script src="app.js"></script>
+  <script src="crossfit.js"></script>
+  <script src="timer.js"></script>
+  <script src="diario.js"></script>
+  <script src="salud.js"></script>
+  <script src="carrera.js"></script>
+  <script src="home.js"></script>
+  <script src="coach.js"></script>
+  <script src="arranque.js"></script>
+</body>
+</html>
